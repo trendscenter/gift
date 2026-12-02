@@ -521,14 +521,8 @@ try
     icatb_save(fileN, 'dfncInfo');
     delete(handles);
     drawnow;
-    
-    
-    if 5==dfncInfo.userInput.feature_params.inputParameters(2).options(1).value
-        % dFNC method is Filterbank (5)
-        icatb_fb_run(dfncInfo);
-    else
-        icatb_run_dfnc(dfncInfo);
-    end
+       
+    icatb_run_dfnc(dfncInfo);
     
 catch
     icatb_errorDialog(lasterr, 'Run dFNC Error');

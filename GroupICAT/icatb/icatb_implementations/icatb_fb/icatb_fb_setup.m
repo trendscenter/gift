@@ -526,7 +526,8 @@ catch
     icatb_errorDialog(lasterr, 'Run dFNC Error');
     rethrow(lasterror);
 end
-icatb_fb_run(dfncInfo);
+
+icatb_run_dfnc(dfncInfo);
 
 drawnow;
 

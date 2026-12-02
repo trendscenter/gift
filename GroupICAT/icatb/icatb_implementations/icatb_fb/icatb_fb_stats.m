@@ -591,7 +591,7 @@ try
     modelType = 'linear';
 
     
-    set(handles, 'pointer', 'watch'); %ce102626
+    set(handles, 'pointer', 'watch');
     
     cluster_stats_directory = figData.outputDir;
     %     if (~exist(cluster_stats_directory, 'dir'))

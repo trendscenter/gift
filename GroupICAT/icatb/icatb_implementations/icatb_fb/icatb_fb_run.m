@@ -190,11 +190,6 @@ s_dir = pwd;
 TR = dfncInfo.TR;
 TR_len = length(TR);
 
-TR_same = TR(1);
-if ~(sum(ones(TR_len)*TR(1)) == sum(TR))
-    error('TRs are too complicated for filter bank processing')
-end
-
 %ce101226 load([ s_dir '/data_in/demographic_fbirn_updated.mat']);
 
 numOfSub = sesInfo.numOfSub;
@@ -215,9 +210,9 @@ end
 
 fprintf('\n');
 varsToSave = {'FBdyn', 'tc'};
-for dataSetCount = 1:numOfSub*numOfSess %1 %ce101226 
+for dataSetCount = 1:numOfSub*numOfSess 
     
-    vars = cell(1, length(varsToSave)); %ce101226
+    vars = cell(1, length(varsToSave)); 
     
     nSub = ceil(dataSetCount/numOfSess);
     nSess = mod(dataSetCount - 1, numOfSess) + 1;
@@ -241,11 +236,11 @@ for dataSetCount = 1:numOfSub*numOfSess %1 %ce101226
     tc = icatb_loadComp(sesInfo, comps, 'subjects', nSub, 'sessions', nSess, 'vars_to_load', 'tc', ...
         'scansToInclude', scansToInclude); %No detrending or regression done here as detrend occurs in icatb_compute_dfnc below
     
-% % % %     % May 1) regress out motion, 2) detrend, 3) despike, 4) filter
-% % % %     corrInfo = icatb_compute_dfnc(tc, TR(nSub), 'mintr', minTR, 'minTP', minTP, 'preprocess_params', preprocess_params, ...
-% % % %         'windowing_params', windowing_params, 'modelTC', modelX, 'covariateInfo', covariateInfo);
-% % % %     
-% % % %     tc = corrInfo.X;
+    % May 1) regress out motion, 2) detrend, 3) despike, 4) filter
+    corrInfo = icatb_compute_dfnc(tc, TR(nSub), 'mintr', minTR, 'minTP', minTP, 'preprocess_params', preprocess_params, ...
+        'windowing_params', windowing_params, 'modelTC', modelX, 'covariateInfo', covariateInfo);
+    
+    tc = corrInfo.X;
 % % % % % 
 % % % % % 
 % % % % % 
@@ -255,16 +250,14 @@ for dataSetCount = 1:numOfSub*numOfSess %1 %ce101226
 % % % % %     
 % % % % % load(append(local_path, '/neuromark_TCs_fullTC.mat'));
 
-    [b1, a1] = butter(5,[0.01 0.15]./(1/TR_same/2));
+    [b1, a1] = butter(5,[0.01 0.15]./(1/TR(nSub)/2));
     TCsb  = filtfilt(b1,a1,tc);
     
     switch dfncInfo.userInput.feature_params.inputParameters(2).options(10).value
-        case 1 % Gaussian
-            wt_mat = icatb_fb_wrap_tmp(TCsb, wsize, 'gauss', 0, TR_same);
-        case 2 % Square
-            wt_mat = icatb_fb_wrap_tmp(TCsb, wsize, 'rect', 0, TR_same);
-        case 3 % tukey
-            wt_mat = icatb_fb_wrap_tmp(TCsb, wsize, 'tukey', 0, TR_same);            
+        case 1 % Square
+            wt_mat = icatb_fb_calc_SSBwt(TCsb, wsize, 'rect', 0, TR(nSub));
+        case 2 % Gaussian
+            wt_mat = icatb_fb_calc_SSBwt(TCsb, wsize, 'gauss', 0, TR(nSub));            
         otherwise
             % This option should not happen
             error('Missing filter envelope for Filter Bank');

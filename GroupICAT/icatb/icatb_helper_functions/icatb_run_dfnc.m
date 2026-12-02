@@ -39,7 +39,15 @@ tc_filter = 0;
 method = 'none';
 wsize = 30;
 window_alpha = 3;
-window_type = 'gaussian';
+window_type = 'gauss';
+b_filterbank_mode = false;
+try
+    if icatb_findstr(lower(dfncInfo.userInput.feature_params.final.method), 'filterbank')
+        window_type = 'rect';
+        b_filterbank_mode = true;
+    end
+catch
+end
 num_repetitions = 10;
 covariates = 'none';
 % average sliding window correlation
@@ -86,6 +94,9 @@ try
     dfnc_mn_remov_yn = DFNC_DEFAULTS.dfnc_mn_remov_yn;
 catch
 end
+if b_filterbank_mode
+    winType = DFNC_DEFAULTS.FB.WINDOW_TYPE;
+end
 
 try
     dfnc_mn_remov_yn = dfncInfo.userInput.feature_params.final.dfnc_mn_remov_yn;
@@ -97,7 +108,7 @@ try
     num_repetitions = dfncInfo.userInput.feature_params.final.num_repetitions;
     method = dfncInfo.userInput.feature_params.final.method;
     covariates = dfncInfo.userInput.feature_params.final.tc_covariates;
-    window_type = dfncInfo.userInput.feature_params.final.window_type;
+    window_type = dfncInfo.userInput.feature_params.final.window_type; %120126 may not have been implemented in GUI, but exists in icatb_defaults
     modulation_frequency = dfncInfo.userInput.feature_params.final.modulation_freq;
 catch
 end
@@ -119,14 +130,16 @@ if (mod(wsize, 2) == 0)
 end
 
 %% Tukey window option is disabled for now.
-if (strcmpi(window_type, 'tukey'))
-    %if (window_alpha <= 1)
-    window_alpha = 3;
-    %end
-    disp(['Tukey window option is currently disabled. Using gaussian window with alpha = ', ...
-        num2str(window_alpha), ' ...']);
+if ~b_filterbank_mode
+    % Only do if not Filterbank
+    if (strcmpi(window_type, 'tukey'))
+        %if (window_alpha <= 1)
+        window_alpha = 3;
+        %end
+        disp(['Tukey window option is currently disabled. Using gaussian window with alpha = ', ...
+            num2str(window_alpha), ' ...']);
+    end
 end
-
 
 TR = dfncInfo.userInput.TR;
 
@@ -248,6 +261,9 @@ windowing_params.window_alpha = dfncInfo.window_alpha;
 windowing_params.num_L1_repetitions = dfncInfo.num_repetitions;
 windowing_params.window_type = dfncInfo.window_type;
 windowing_params.modulation_frequency = modulation_frequency;
+if b_filterbank_mode
+    windowing_params.n_fb_bands = str2num(dfncInfo.userInput.feature_params.inputParameters(2).options(9).answerString); 
+end
 
 varsToSave = {'FNCdyn', 'tc'};
 
@@ -303,19 +319,28 @@ parfor dataSetCount = 1:numOfSub*numOfSess
     
     tc = corrInfo.X;
 
+    FNCdyn = corrInfo.FNCdyn;
     if (strcmpi(dfnc_mn_remov_yn, 'no'))
-        FNCdyn = corrInfo.FNCdyn;
         disp('Not removing subject FNC means (keep means - default)');
     else
-        % dfnc_mn_remov_yn='yes'
-        FNCdyn = corrInfo.FNCdyn - mean(corrInfo.FNCdyn,1);
+        if ndims(FNCdyn) == 3
+            % Filterbank: bands x windows x edges
+            % Remove temporal mean separately for each band and edge
+            FNCdyn = FNCdyn - mean(FNCdyn, 2);
+        else
+            % Conventional dFNC: windows x edges
+            % Remove temporal mean for each edge
+            FNCdyn = FNCdyn - mean(FNCdyn, 1);
+        end
         disp('Removing subject FNC means (yes)');
     end
 
-    
-    if (averageLengthTR ~= 0)
-        disp('Computing average sliding window correlation ...');
-        FNCdyn = f_aswc(FNCdyn, averageLengthTR);
+    if ~(strcmpi(windowing_params.method, 'filterbank'))
+        % Skip sliding win corr for filterbank
+        if (averageLengthTR ~= 0)
+            disp('Computing average sliding window correlation ...');
+            FNCdyn = f_aswc(FNCdyn, averageLengthTR);
+        end
     end
     
     vars(1:2) = {FNCdyn, tc};

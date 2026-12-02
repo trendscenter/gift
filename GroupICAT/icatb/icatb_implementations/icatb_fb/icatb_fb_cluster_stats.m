@@ -16,14 +16,14 @@ for n = 1:length(dfncInfo.outputFiles)
     % Sort each subject and window to its 
     % closest centroid for each frequency
     fname = fullfile(outputDir, dfncInfo.outputFiles{n});
-    load(fname, 'FBdyn');
+    load(fname, 'FNCdyn');
                 
     % Dimensions
-    [nBands, nWindows, nCorr] = size(FBdyn);
+    [nBands, nWindows, nCorr] = size(FNCdyn);
     nClusters = size(clusterInfo.Call, 1);
     
     % Reshape into observations x connectivity elements
-    X = reshape(FBdyn, nBands*nWindows, nCorr);
+    X = reshape(FNCdyn, nBands*nWindows, nCorr);
     
     % Calculate distances to the 8 centroids
     D = sum(X.^2, 2) + sum(clusterInfo.Call.^2, 2)' - 2*(X*clusterInfo.Call');

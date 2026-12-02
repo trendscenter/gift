@@ -817,6 +817,9 @@ DFNC_DEFAULTS.META_STATE = 1;
 % Use tall array for large data (k-means)
 DFNC_DEFAULTS.use_tall_array = 'no';
 
+% Options are gauss and rect
+DFNC_DEFAULTS.FB.WINDOW_TYPE = 'rect'; %rect, or gauss
+
 % Modulation frequency (SSB_SWPC)
 DFNC_DEFAULTS.SSB_SWPC.MODULATION_FREQUENCY = 0.015;
 % Options are tukey and rect

@@ -139,6 +139,13 @@ if (exist('windowing_params', 'var'))
         modulation_frequency = windowing_params.modulation_frequency;
     catch
     end
+
+
+    try
+        n_fb_bands = windowing_params.n_fb_bands;
+    catch
+        n_fb_bands = [];
+    end
     
 end
 
@@ -230,6 +237,34 @@ if ((strcmpi(method, 'ssb swpc')) || (strcmpi(method, 'ssb + swpc')))
     % Ashkan's method
     disp('Using SSB SWPC method for computing dFNC ...');
     FNCdyn = icatb_calculate_SSB_SWPC(X, wsize, minTR, modulation_frequency, winType, 0);
+    corrInfo.X = X;
+    corrInfo.Y = Y;
+    corrInfo.FNCdyn = FNCdyn;
+    disp('Done');
+    return
+end
+
+
+if (strcmpi(method, 'filterbank'))
+    % Ashkan's filterbank
+    disp('Using Filterbank method for computing dFNC ...');
+    % Using modulation_frequency = 0 for now. Later modulation_frequency may be used
+    
+
+
+    FNCdyn = icatb_fb_calc_SSBwt(X, wsize, winType, 0, minTR);
+
+    bandpass_ratio = ones(1,n_fb_bands);
+    fbank_opt = icatb_fb_design;
+    fbank_opt.plot_flag = 0;
+
+    [all_b,all_a,all_Ws,all_n] = icatb_fb_design(bandpass_ratio,fbank_opt);
+    FNCdyn_filt = zeros(n_fb_bands, size(FNCdyn, 1), size(FNCdyn, 2));
+    for fi=1:n_fb_bands
+        FNCdyn_filt(fi,:,:) = filtfilt(all_b{fi}, all_a{fi}, FNCdyn);
+    end
+    
+    FNCdyn = FNCdyn_filt;
     corrInfo.X = X;
     corrInfo.Y = Y;
     corrInfo.FNCdyn = FNCdyn;

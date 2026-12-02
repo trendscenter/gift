@@ -192,7 +192,7 @@ classdef icatb_cls_sgica
             disp('Selected design criteria is two sample t-test for Reference Guided Spatial dFNC');
             
 
-            %CE091625 CREATE THE ARRAY (replace below by creating correlations in accordance with Vicne meeting 091525 - fold6im)
+            %CE091625 CREATE THE ARRAY (replace below by creating correlations in accordance with Vince meeting 091525 - fold6im)
             % VARIABLE ar_report_dwell
 %             %% Two sample t-test
 %             if (size(dfnc_corrs, 1) > 1)
@@ -201,7 +201,7 @@ classdef icatb_cls_sgica
 %                 dfnc_corrs = squeeze(dfnc_corrs);
 %             end
             
-%        %CE091624 DONT know
+%        %CE091624 For exploration
 %             if (exist('dfncTaskConnectivity', 'var'))
 %                 if (size(dfncTaskConnectivity, 1) > 1)
 %                     dfncTaskConnectivity = squeeze(mean(dfncTaskConnectivity, 1));

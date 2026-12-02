@@ -191,7 +191,7 @@ options(optionNumber).visible = 'off';
 optionNumber = optionNumber + 1;
 % Option 10 of parameter 2
 options(optionNumber).promptString = 'Filter Envelope';
-options(optionNumber).answerString = char('Gaussian', 'Square', 'Tukey');
+options(optionNumber).answerString = char('Rect', 'Gauss');
 options(optionNumber).uiType = 'popup'; options(optionNumber).value = 1;
 options(optionNumber).tag = 'fb_envelope'; options(optionNumber).answerType = 'string';
 options(optionNumber).flag = 'delete';

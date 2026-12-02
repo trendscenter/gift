@@ -416,7 +416,7 @@ end
 
 % -------------------------------------------------------------------------
 % FBC-specific processing
-% FBdyn is [bands x time x connections] in each output file.
+% FNCdyn is [bands x time x connections] in each output file.
 % The clustering feature dimension is connections ONLY.
 % -------------------------------------------------------------------------
 if ~strcmpi(use_tall_array, 'no')
@@ -450,15 +450,15 @@ numConn = [];
 fprintf('Loading FBC and computing within-band spectra ...\n');
 for nR = 1:M
     current_file = fullfile(outputDir, dfncInfo.outputFiles{nR});
-    loaded = load(current_file, 'FBdyn');
-    if ~isfield(loaded, 'FBdyn')
-        error('FBC:MissingData', 'Missing FBdyn in %s', current_file);
+    loaded = load(current_file, 'FNCdyn');
+    if ~isfield(loaded, 'FNCdyn')
+        error('FBC:MissingData', 'Missing FNCdyn in %s', current_file);
     end
-    FBdyn = loaded.FBdyn;
-    if ndims(FBdyn) ~= 3
-        error('FBC:Dimensions', 'FBdyn must be [bands x windows x connections] in %s', current_file);
+    FNCdyn = loaded.FNCdyn;
+    if ndims(FNCdyn) ~= 3
+        error('FBC:Dimensions', 'FNCdyn must be [bands x windows x connections] in %s', current_file);
     end
-    [B, T, C] = size(FBdyn);
+    [B, T, C] = size(FNCdyn);
     if isempty(numBands)
         numBands = B;
         numWindows = T;
@@ -469,21 +469,21 @@ for nR = 1:M
         freqInd = find(ffull <= Fs/2);
         dfncInfo.freq = ffull(freqInd)';
     elseif B ~= numBands || T ~= numWindows || C ~= numConn
-        error('FBC:InconsistentDimensions', 'Inconsistent FBdyn dimensions in %s', current_file);
+        error('FBC:InconsistentDimensions', 'Inconsistent FNCdyn dimensions in %s', current_file);
     end
-    if ~all(isfinite(FBdyn(:)))
-        error('FBC:NonFinite', 'FBdyn has NaN/Inf values in %s', current_file);
+    if ~all(isfinite(FNCdyn(:)))
+        error('FBC:NonFinite', 'FNCdyn has NaN/Inf values in %s', current_file);
     end
 
     % Each band contributes T independent observations of length C.
     % Row order: time changes fastest within a band, then band.
-    Xr = reshape(permute(FBdyn, [2 1 3]), T*B, C);
+    Xr = reshape(permute(FNCdyn, [2 1 3]), T*B, C);
     FBflat{nR} = Xr;
 
     if needPeaks
         peakBlocks = cell(B,1);
         for b = 1:B
-            Xb = reshape(FBdyn(b,:,:), T, C);
+            Xb = reshape(FNCdyn(b,:,:), T, C);
             DEV = std(Xb, [], 2);
             [~, imax] = icatb_extrema(DEV);
             pIND = sort(imax(:));
@@ -501,7 +501,7 @@ for nR = 1:M
     h = icatb_hamming(T);
     h = h(:);
     for b = 1:B
-        Xb = reshape(FBdyn(b,:,:), T, C);
+        Xb = reshape(FNCdyn(b,:,:), T, C);
         Xb = bsxfun(@minus, Xb, mean(Xb,1));
         Xb = bsxfun(@times, Xb, h);
         Y = fft(Xb, nfft, 1) / Fs;
@@ -703,31 +703,31 @@ end
 
 function fbcRegressCovariates(dfncInfo, regressCovX)
 % Regress subject-level covariates from each band/time/connection element.
-% Subject files must have identical FBdyn dimensions across subjects.
+% Subject files must have identical FNCdyn dimensions across subjects.
 for nSess = 1:dfncInfo.userInput.numOfSess
     files = cell(dfncInfo.userInput.numOfSub,1);
     for nSub = 1:dfncInfo.userInput.numOfSub
         files{nSub} = fullfile(dfncInfo.outputDir, sprintf('%s_sub_%s_sess_%s_results.mat', ...
             dfncInfo.userInput.prefix, icatb_returnFileIndex(nSub), ...
             icatb_returnFileIndex(nSess)));
-        q = load(files{nSub}, 'FBdyn');
-        if ~isfield(q,'FBdyn')
-            error('FBC:MissingData', 'Missing FBdyn in %s', files{nSub});
+        q = load(files{nSub}, 'FNCdyn');
+        if ~isfield(q,'FNCdyn')
+            error('FBC:MissingData', 'Missing FNCdyn in %s', files{nSub});
         end
         if nSub == 1
-            sz = size(q.FBdyn);
-            Y = zeros(dfncInfo.userInput.numOfSub, numel(q.FBdyn));
-        elseif ~isequal(size(q.FBdyn),sz)
+            sz = size(q.FNCdyn);
+            Y = zeros(dfncInfo.userInput.numOfSub, numel(q.FNCdyn));
+        elseif ~isequal(size(q.FNCdyn),sz)
             error('FBC:Dimensions', 'Inconsistent dimensions in %s', files{nSub});
         end
-        Y(nSub,:) = q.FBdyn(:)';
+        Y(nSub,:) = q.FNCdyn(:)';
     end
     Y = Y - regressCovX*(pinv(regressCovX)*Y);
     for nSub = 1:dfncInfo.userInput.numOfSub
-        q = load(files{nSub}, 'FBdyn');
-        FBdyn_old = q.FBdyn;
-        FBdyn = reshape(Y(nSub,:), sz);
-        icatb_save(files{nSub}, 'FBdyn', 'FBdyn_old', '-append');
+        q = load(files{nSub}, 'FNCdyn');
+        FNCdyn_old = q.FNCdyn;
+        FNCdyn = reshape(Y(nSub,:), sz);
+        icatb_save(files{nSub}, 'FNCdyn', 'FNCdyn_old', '-append');
     end
 end
 end
