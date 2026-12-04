@@ -11,4 +11,4 @@ ICNs labels: [Neuromark_PET-FBP_WMGM_2.0_modelorder-100_3x3x3.txt, network label
 ![NM_PET_GM](./im/NM_PET_GM.png).</br>
 
 #### Reference:
-Khasayeva, N., Jensen, K. M., Eierud, C., Petropoulos, H., Levey, A. I., Lah, J., Luo, R., Premi, E., Borroni, B., Chen, J., Calhoun, V. D., & Iraji, A. (2026). Mapping amyloid networks in Alzheimer’s disease: A high-order independent component analysis approach to gray and white matter pathology. Human Brain Mapping, 47, no. 17: e70694. [bioRxiv, 2025-03.](https://doi.org/10.1002/hbm.70694)
+Khasayeva, N., Jensen, K. M., Eierud, C., Petropoulos, H., Levey, A. I., Lah, J., Luo, R., Premi, E., Borroni, B., Chen, J., Calhoun, V. D., & Iraji, A. (2026). Mapping amyloid networks in Alzheimer’s disease: A high-order independent component analysis approach to gray and white matter pathology. Human Brain Mapping, 47, no. 17: e70694. [https://doi.org/10.1002/hbm.70694](https://doi.org/10.1002/hbm.70694)
