@@ -6,7 +6,7 @@ A resorted multi-scale order Intrinsic Connectivity Network (ICN) template, crea
 
 #### Reference:
 
-1- [Jensen, K. M., Turner, J. A., Uddin, L. Q., Calhoun, V. D., & Iraji, A. (2026). Addressing inconsistency in functional neuroimaging: A replicable data-driven multi-scale functional atlas for canonical brain networks. Human Brain Mapping, 47, no. 17: e70695.](https://doi.org/10.1002/hbm.70695).<br>
+1- [Jensen, K. M., Turner, J. A., Uddin, L. Q., Calhoun, V. D., & Iraji, A. (2026). Addressing inconsistency in functional neuroimaging: A replicable data-driven multi-scale functional atlas for canonical brain networks. Human Brain Mapping, 47, no. 17: e70695.](https://doi.org/10.1002/hbm.70695)<br>
 2- [A. Iraji, Z. Fu, A. Faghiri, M. Duda, J. Chen, S. Rachakonda, T. DeRamus, P. Kochunov et. al. “Identifying canonical and replicable multi-scale intrinsic connectivity networks in 100k+ resting-state fMRI datasets”, Human brain mapping, 2023, https://doi.org/10.1002/hbm.26472](https://doi.org/10.1002/hbm.26472).<br>
 Supplementals downloadable by clicking [here](https://trendscenter.org/trends/data/neuromark/Supp2022Iraji.zip)
 
