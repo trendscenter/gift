@@ -89,5 +89,25 @@ parallel_info.num_workers = 4;
 %% -----------------------------
 % REPORT / DISPLAY SETTINGS  (fmri and smri only)
 % -----------------------------
-display_results = 0;
+%display_results = 0;
+
+display_results.formatName        = 'html';
+display_results.slices_in_mm      = (-40:10:72);
+display_results.convert_to_zscores = 'yes';
+display_results.threshold         = 1.0;
+display_results.image_values      = 'positive';
+display_results.slice_plane       = 'axial';
+display_results.anatomical_file   = which('ch2bet_3x3x3.nii');
+
+%% Network summary (fMRI; especially useful with Neuromark templates)
+display_results.network_summary_opts = struct();
+display_results.network_summary_opts.comp_network_names = { ...
+    'ALL_net',    (1:28);
+};
+display_results.network_summary_opts.outputDir     = fullfile(outputDir, 'network_summary');
+display_results.network_summary_opts.prefix        = [prefix, '_network_summary'];
+display_results.network_summary_opts.structFile    = which('ch2bet_3x3x3.nii');
+display_results.network_summary_opts.image_values  = 'positive';
+display_results.network_summary_opts.threshold     = 2;
+display_results.network_summary_opts.convert_to_z  = 'yes';
 
